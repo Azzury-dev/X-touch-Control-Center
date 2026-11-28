@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/*
+ * Visual system:
+ * - two typefaces: Segoe UI Variable for the interface, Cascadia Mono for data;
+ * - one neutral background, one ink color (plus a muted variant) and a single
+ *   accent: the green of the X-Touch's LEDs. Red is reserved for errors and
+ *   deletions;
+ * - spacing in multiples of 4 px, click targets of at least 44 px.
+ */
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+
+  /* The single background, and its separator lines. */
+  --color-bg: #0f1012;
+  --color-line: #2a2c31;
+  /* Outline of fields and buttons: 3:1 against the background (WCAG 1.4.11). */
+  --color-line-strong: #62656d;
+  /* Ink: primary text (16:1) and secondary text (8:1). */
+  --color-ink: #ededef;
+  --color-ink-muted: #a6a7ae;
+  /* Accent: the surface's green LED (9:1 against the background). */
+  --color-accent: #30d158;
+  --color-accent-strong: #5ee07f;
+  /* Errors and deletions only (6:1 against the background). */
+  --color-danger: #ff6159;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: var(--color-accent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* Keyboard focus is always visible. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Visual feedback when any enabled button is pressed. */
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.16s ease-out;
+}

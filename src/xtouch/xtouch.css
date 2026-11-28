@@ -1,0 +1,503 @@
+/* The "3D" rendering of the X-Touch: brushed metal, raised buttons, glowing LEDs. */
+
+.xt-stage {
+  --xt-accent: var(--color-accent);
+  --xt-silk: #a1a1aa;
+  font-family: var(--font-sans);
+}
+
+.xt-plane {
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* --- Chassis --------------------------------------------------------------------- */
+
+.xt-chassis {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.09), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #30333a 0%, #22242a 50%, #1a1b20 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6),
+    0 0 0 1px #08090b,
+    0 16px 0 -2px #0c0d10,
+    0 18px 0 -2px #050506,
+    0 50px 90px -20px rgba(0, 0, 0, 0.95);
+}
+
+.xt-panel {
+  position: absolute;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2a2d34, #1f2126);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    inset 0 12px 24px -12px rgba(0, 0, 0, 0.5);
+}
+
+.xt-divider {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55) 10%, rgba(0, 0, 0, 0.55) 90%, transparent);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+.xt-title {
+  position: absolute;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--xt-silk);
+  opacity: 0.75;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.xt-brand {
+  position: absolute;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.1);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* --- States shared by every control (selection, drag and drop, activity) ---------- */
+
+.xt-control {
+  position: absolute;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.15s, box-shadow 0.15s, background 0.12s, transform 0.08s, opacity 0.15s;
+}
+.xt-control.is-selected {
+  outline-color: var(--xt-accent);
+}
+.xt-control.can-drop {
+  outline: 2px dashed color-mix(in srgb, var(--xt-accent) 60%, transparent);
+}
+.xt-control:focus-visible {
+  outline: 2px solid var(--xt-accent);
+  outline-offset: 4px;
+}
+.xt-control.no-drop {
+  opacity: 0.35;
+}
+.xt-control.is-over {
+  outline: 2px solid var(--xt-accent);
+  outline-offset: 4px;
+}
+.xt-control.is-flash {
+  animation: xt-flash 0.45s ease-out;
+}
+@keyframes xt-flash {
+  from {
+    outline-color: #fff;
+    outline-offset: 7px;
+  }
+}
+
+/* --- Buttons ------------------------------------------------------------------------ */
+
+.xt-btn {
+  border: 0;
+  padding: 0 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #d4d4d8;
+  background: linear-gradient(180deg, #50545e 0%, #3a3d45 55%, #2f3238 100%);
+  box-shadow:
+    0 3px 0 #131418,
+    0 5px 8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.xt-btn:hover {
+  background: linear-gradient(180deg, #5a5e69 0%, #42454e 55%, #363940 100%);
+}
+.xt-btn:active,
+.xt-btn.is-flash {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #131418,
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.xt-btn .xt-silk {
+  max-width: 100%;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.xt-btn.is-big .xt-silk {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.xt-btn .xt-assigned {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ededef;
+}
+.xt-btn .xt-glyph {
+  opacity: 0.9;
+}
+
+/* A global shortcut (active in every profile): purple chip */
+.xt-btn.is-global::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ededef;
+}
+
+.xt-btn.tone-red {
+  --led: #ff453a;
+}
+.xt-btn.tone-yellow {
+  --led: #ffd60a;
+}
+.xt-btn.tone-green {
+  --led: #30d158;
+}
+.xt-btn.tone-amber {
+  --led: #ff9f0a;
+}
+
+.xt-btn.is-lit {
+  color: #111;
+  background: radial-gradient(
+    130% 130% at 50% 35%,
+    color-mix(in srgb, var(--led) 55%, white) 0%,
+    var(--led) 45%,
+    color-mix(in srgb, var(--led) 65%, black) 100%
+  );
+  box-shadow:
+    0 3px 0 #131418,
+    0 0 16px 2px color-mix(in srgb, var(--led) 65%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.xt-btn.is-lit .xt-assigned {
+  color: #0b1220;
+}
+.xt-btn.is-blink {
+  animation: xt-blink 0.9s steps(1) infinite;
+}
+@keyframes xt-blink {
+  50% {
+    filter: brightness(0.35) saturate(0.5);
+    box-shadow: 0 3px 0 #131418;
+  }
+}
+
+/* --- Faders ------------------------------------------------------------------------- */
+
+.xt-fader {
+  cursor: pointer;
+  border-radius: 8px;
+}
+.xt-fader-slot {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #040405;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.xt-fader-mark {
+  position: absolute;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.xt-fader-mark-label {
+  position: absolute;
+  left: -2px;
+  width: 12px;
+  text-align: right;
+  font-size: 6px;
+  line-height: 6px;
+  color: rgba(255, 255, 255, 0.35);
+}
+.xt-fader-cap {
+  position: absolute;
+  left: 50%;
+  width: 40px;
+  height: 30px;
+  margin-left: -20px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fafafa 0%, #d4d5da 40%, #8b8d96 50%, #c7c8ce 62%, #e8e9ec 100%);
+  box-shadow:
+    0 8px 12px rgba(0, 0, 0, 0.65),
+    0 2px 0 #3f4148,
+    inset 0 1px 0 #fff;
+  transition: top 70ms linear, box-shadow 0.15s;
+}
+.xt-fader-cap::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: #18181b;
+}
+.xt-fader-cap.is-touched {
+  box-shadow:
+    0 0 0 2px var(--xt-accent),
+    0 8px 12px rgba(0, 0, 0, 0.65);
+}
+
+/* --- Binding chips (faders, V-Pots) --------------------------------------------------- */
+
+.xt-chip {
+  position: absolute;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ededef;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.xt-chip.is-empty {
+  border-color: rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: #52525b;
+}
+
+/* --- V-Pots ---------------------------------------------------------------------------- */
+
+.xt-vpot {
+  cursor: pointer;
+  border-radius: 50%;
+}
+.xt-ring-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #3b1c12;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.xt-ring-dot.is-on {
+  background: #ff7a3d;
+  box-shadow: 0 0 6px 1px rgba(255, 122, 61, 0.85);
+}
+.xt-knob {
+  cursor: pointer;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #6b6f7a 0%, #2c2e34 55%, #16171a 100%);
+  box-shadow:
+    0 5px 9px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    0 0 0 2px #0b0c0f;
+}
+.xt-knob::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #e4e4e7;
+}
+.xt-knob.is-assigned {
+  box-shadow:
+    0 5px 9px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    0 0 0 2px #0b0c0f,
+    0 0 0 3px rgba(255, 255, 255, 0.45);
+}
+
+/* --- LCDs, meters, main display -------------------------------------------------------- */
+
+/* The color (background, text, glow) is applied inline from `lcdColors`. */
+.xt-lcd {
+  position: absolute;
+  border-radius: 4px;
+  padding: 5px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  white-space: pre;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 0.25s, box-shadow 0.25s, color 0.25s;
+}
+
+.xt-meter-seg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  border-radius: 2px;
+  background: #1a1c1f;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.xt-meter-seg.is-on.green {
+  background: #34d058;
+  box-shadow: 0 0 6px rgba(52, 208, 88, 0.8);
+}
+.xt-meter-seg.is-on.yellow {
+  background: #ffd60a;
+  box-shadow: 0 0 6px rgba(255, 214, 10, 0.8);
+}
+.xt-meter-seg.is-on.red {
+  background: #ff453a;
+  box-shadow: 0 0 6px rgba(255, 69, 58, 0.9);
+}
+
+.xt-7seg {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #0a0404;
+  box-shadow:
+    inset 0 0 14px #000,
+    0 0 0 2px #050505,
+    0 1px 0 3px rgba(255, 255, 255, 0.05);
+}
+.xt-7seg-group {
+  display: flex;
+}
+.xt-digit {
+  position: relative;
+  width: 19px;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.xt-digit-ghost {
+  color: rgba(255, 60, 40, 0.07);
+}
+.xt-digit-value {
+  position: absolute;
+  inset: 0;
+  color: #ff3b2f;
+  text-shadow: 0 0 8px rgba(255, 59, 47, 0.85);
+}
+.xt-digit-dot {
+  position: absolute;
+  right: -3px;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 60, 40, 0.07);
+}
+.xt-digit-dot.is-on {
+  background: #ff3b2f;
+  box-shadow: 0 0 6px #ff3b2f;
+}
+
+.xt-indicator {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--xt-silk);
+  pointer-events: none;
+}
+.xt-indicator i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2a1210;
+}
+.xt-indicator i.is-on {
+  background: #ff453a;
+  box-shadow: 0 0 6px #ff453a;
+}
+
+/* --- Jog ------------------------------------------------------------------------------- */
+
+.xt-jog {
+  cursor: pointer;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.025) 0 4deg, transparent 4deg 8deg),
+    radial-gradient(circle at 40% 32%, #4f535c 0%, #24262c 60%, #141518 100%);
+  box-shadow:
+    0 14px 26px rgba(0, 0, 0, 0.75),
+    inset 0 2px 2px rgba(255, 255, 255, 0.14),
+    0 0 0 4px #0b0c0f,
+    0 0 0 5px rgba(255, 255, 255, 0.05);
+}
+.xt-jog::after {
+  content: "";
+  position: absolute;
+  left: 62%;
+  top: 22%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #15161a, #2b2d33);
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.8);
+}
+
+/* --- Slots (modifiers, long and double press) ----------------------------------------- */
+
+/* A binding inherited from the base slot (not overridden in this one) */
+.xt-btn.is-inherited .xt-assigned,
+.xt-chip.is-inherited {
+  opacity: 0.5;
+}
+.xt-chip.is-inherited {
+  border-style: dashed;
+}
+/* The modifier key whose slot is being edited */
+.xt-btn.is-modifier-on {
+  box-shadow:
+    0 0 0 2px var(--xt-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
