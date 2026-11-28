@@ -1,4 +1,5 @@
 // Bridge to the Rust backend: shared types, Tauri commands and events.
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
@@ -244,6 +245,8 @@ export const api = {
   getSurface: () => invoke<SurfaceSnapshot>("get_surface"),
   getConfig: () => invoke<AppConfig>("get_config"),
   listPorts: () => invoke<MidiPorts>("list_midi_ports"),
+  /** Version of this build, read from `tauri.conf.json` (the release workflow sets it from the tag). */
+  getVersion,
 
   setActiveProfile: (id: string) => invoke<AppConfig>("set_active_profile", { id }),
   setLayer: (layer: number) => invoke<void>("set_layer", { layer }),

@@ -229,12 +229,18 @@ git tag v1.1.0
 git push origin v1.1.0
 ```
 
-The tag sets the version written into `tauri.conf.json` at build time, so there
-is nothing to bump by hand. Review the draft, then publish it. The workflow can
-also be run manually (Actions → Release → Run workflow) to check that a release
-would build, without creating one.
+The tag is the only place a version lives. `.github/workflows/release.yml`
+writes it into `tauri.conf.json` before building, so it ends up on the
+installer, in Windows' installed-programs list, and on the Settings page, which
+reads it back at runtime. Nothing has to be bumped by hand.
 
-The installer is not code signed, so Windows SmartScreen warns on first run.
+Review the draft release, then publish it. The workflow can also be run manually
+(Actions → Release → Run workflow): it builds the installer and attaches it to
+the run without creating a release, which is a cheap way to check that a release
+would build.
+
+The installer is not code signed, so Windows SmartScreen warns on first run:
+pick "More info", then "Run anyway".
 
 ## License
 

@@ -55,9 +55,11 @@ const SHORTCUTS: [ReactNode, string][] = [
 export function SettingsPage({ config }: { config: AppConfig }) {
   const settings: UiSettings = config.ui ?? { minimizeToTray: true, protectCritical: true };
   const [autostart, setAutostart] = useState<boolean | null>(null);
+  const [version, setVersion] = useState<string | null>(null);
 
   useEffect(() => {
     api.getAutostart().then(setAutostart).catch(() => setAutostart(null));
+    api.getVersion().then(setVersion).catch(() => setVersion(null));
   }, []);
 
   const toggleAutostart = async (enabled: boolean) => {
@@ -140,7 +142,9 @@ export function SettingsPage({ config }: { config: AppConfig }) {
           </ul>
         </Group>
 
-        <p className="text-sm text-ink-muted">X-Touch Control Center 1.1. Configuration: %APPDATA%\com.xtouch-cc.desktop\config.json</p>
+        <p className="text-sm text-ink-muted">
+          X-Touch Control Center{version ? ` ${version}` : ""}. Configuration: %APPDATA%\com.xtouch-cc.desktop\config.json
+        </p>
       </div>
     </div>
   );
