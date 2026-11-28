@@ -219,6 +219,23 @@ Issues and pull requests are welcome. A few conventions:
 - UI work follows the house rules in `src/index.css`: a single accent color, spacing in multiples of 4 px, click targets of at least 44 px, and text lines of 65 characters at most.
 - Hardware behavior is easy to get wrong without the device: say in the pull request whether you could test on a real X-Touch, Voicemeeter, OBS or Live.
 
+## Releases
+
+Pushing a `v*` tag builds the Windows installer on GitHub Actions and opens a
+draft release with it attached:
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+The tag sets the version written into `tauri.conf.json` at build time, so there
+is nothing to bump by hand. Review the draft, then publish it. The workflow can
+also be run manually (Actions → Release → Run workflow) to check that a release
+would build, without creating one.
+
+The installer is not code signed, so Windows SmartScreen warns on first run.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
