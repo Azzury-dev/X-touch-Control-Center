@@ -70,9 +70,9 @@ jobs:
           releaseBody: |
             Windows installer (NSIS) for X-Touch Control Center ${{ github.ref_name }}.
 
-            Download `X-Touch Control Center_<version>_x64-setup.exe` below and run it.
-            Windows 10 or 11 is required; WebView2 ships with Windows 11 and the
-            installer pulls it in otherwise.
+            Download the `_x64-setup.exe` file below and run it. Windows 10 or 11
+            is required; WebView2 ships with Windows 11 and the installer pulls it
+            in otherwise.
 
             The installer is not code signed, so SmartScreen shows a warning the
             first time: pick "More info", then "Run anyway".
