@@ -22,8 +22,16 @@ async function importProfile() {
   if (typeof path === "string" && (await run(api.importProfile(path)))) toast("Profile imported and activated", "info");
 }
 
+/** Profile name turned into a valid Windows file name. */
+function exportFileName(name: string) {
+  const safe = name.replace(/[\\/:*?"<>|\p{Cc}]/gu, "-").replace(/[. ]+$/, "") || "profile";
+  // Reserved device names stay reserved when an extension follows.
+  const reserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9]) *(\.|$)/i.test(safe);
+  return `${reserved ? "_" : ""}${safe}.xtouch.json`;
+}
+
 async function exportProfile(profile: Profile) {
-  const path = await save({ defaultPath: `${profile.name}.xtouch.json`, filters: PROFILE_FILTERS });
+  const path = await save({ defaultPath: exportFileName(profile.name), filters: PROFILE_FILTERS });
   if (!path) return;
   try {
     await api.exportProfile(profile.id, path);
